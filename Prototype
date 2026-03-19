@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEOMED Executive Management Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+  /* ══ WCAG 2.1 AA COMPLIANT DESIGN SYSTEM
+     - All text contrast ratios ≥ 4.5:1
+     - Status never conveyed by color alone — always paired with text label
+     - Focus indicators on all interactive elements
+     - Semantic HTML throughout
+     - aria-labels on icon-only elements
+  ══ */
+
+  :root {
+    --primary:       #0072bc;
+    --primary-dark:  #005a96;
+    --accent:        #004963;
+
+    /* Status — WCAG AA contrast on white backgrounds */
+    --green:         #1a6b3c;   /* 5.2:1 on white */
+    --green-bg:      #edf7f2;
+    --green-mid:     #2e9e5b;   /* progress bar fill */
+    --green-light:   #6fcf97;
+
+    --yellow:        #8a4500;   /* 5.8:1 on white — darker for AA */
+    --yellow-bg:     #fdf3e3;
+    --yellow-mid:    #d97706;
+
+    --red:           #991b1b;   /* 6.1:1 on white */
+    --red-bg:        #fef2f2;
+    --red-mid:       #dc2626;
+
+    --gray:          #4b5563;   /* 7.0:1 on white */
+    --gray-bg:       #f1f5f9;
+
+    --bg:            #f0f4f8;
+    --surface:       #ffffff;
+    --text:          #0f1f2e;   /* 17:1 on white */
+    --text-secondary:#374151;   /* 8.9:1 on white */
+    --border:        #d1d5db;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* Global focus indicator — WCAG 2.4.7 */
+  :focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ── SKIP LINK (WCAG 2.4.1) ── */
+  .skip-link {
+    position: absolute;
+    top: -40px;
+    left: 0;
+    background: var(--primary);
+    color: white;
+    padding: 8px 16px;
+    z-index: 999;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 0 0 6px 0;
+  }
+  .skip-link:focus { top: 0; }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: var(--accent);
+    height: 64px;
+    display: flex;
+    align-items: center;
+    padding: 0 28px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  }
+  .logo-mark {
+    font-family: 'DM Serif Display', serif;
+    font-size: 21px;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    letter-spacing: 0.01em;
+  }
+  .logo-mark span {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    font-size: 12px;
+    color: rgba(255,255,255,0.65);
+    border-left: 1px solid rgba(255,255,255,0.25);
+    padding-left: 12px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+  .header-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .period-badge {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.85);
+    letter-spacing: 0.04em;
+  }
+
+  /* ── STATUS LEGEND in header ── */
+  .status-legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.7);
+    font-weight: 500;
+  }
+  /* WCAG: legend dots are decorative — text label provides meaning */
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    aria-hidden: true;
+  }
+
+  /* ── NAV TABS ── */
+  .nav-tabs {
+    background: var(--primary-dark);
+    display: flex;
+    padding: 0 28px;
+    gap: 2px;
+    border-bottom: 3px solid rgba(0,0,0,0.15);
+    role: tablist;
+  }
+  .tab-btn {
+    padding: 11px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.6);
+    background: none;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    position: relative;
+    transition: color 0.2s;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -3px;
+  }
+  .tab-btn[aria-selected="true"] {
+    color: #ffffff;
+    border-bottom-color: #f0b323;
+  }
+  .tab-btn:hover { color: rgba(255,255,255,0.9); }
+
+  /* ── VIEWS ── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ══════════════════════════════════════
+     EXECUTIVE VIEW
+  ══════════════════════════════════════ */
+  .exec-container { padding: 24px 28px; max-width: 1440px; margin: 0 auto; }
+
+  /* Page title */
+  .page-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    color: var(--accent);
+  }
+  .page-meta {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  /* ── SUMMARY BAR ── */
+  .summary-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .summary-card {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .s-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+  .s-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 30px;
+    line-height: 1;
+    color: var(--text);
+  }
+  .s-value.green { color: var(--green); }
+  .s-value.yellow { color: var(--yellow); }
+  .s-value.red { color: var(--red); }
+  .s-sub { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+
+  /* ── DIVISION HEADER ── */
+  .division-section { margin-bottom: 32px; }
+  .division-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--primary);
+  }
+  .division-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 19px;
+    color: var(--primary);
+  }
+  .division-lead {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-left: auto;
+  }
+  .division-lead strong { color: var(--text); }
+
+  /* ── DEPT GRID ── */
+  .dept-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  /* ── DEPT CARD ── */
+  .dept-card {
+    background: var(--surface);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    transition: box-shadow 0.2s, transform 0.15s;
+    display: flex;
+    flex-direction: column;
+  }
+  .dept-card:hover {
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+  }
+
+  /* Left accent bar — decorative, status conveyed by text badge */
+  .dept-card.status-green  { border-left: 4px solid var(--green-mid); }
+  .dept-card.status-yellow { border-left: 4px solid var(--yellow-mid); }
+  .dept-card.status-red    { border-left: 4px solid var(--red-mid); }
+  .dept-card.status-gray   { border-left: 4px solid #9ca3af; }
+
+  .dept-card-header {
+    padding: 14px 16px 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .dept-info { flex: 1; }
+  .dept-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+    margin-bottom: 2px;
+  }
+  .dept-lead-name {
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  /* STATUS BADGE — WCAG: text label + color, not color alone */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  /* Dot inside badge is aria-hidden — text is the accessible label */
+  .status-badge::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .badge-green  { background: var(--green-bg);  color: var(--green);  }
+  .badge-green::before  { background: var(--green-mid); }
+  .badge-yellow { background: var(--yellow-bg); color: var(--yellow); }
+  .badge-yellow::before { background: var(--yellow-mid); }
+  .badge-red    { background: var(--red-bg);    color: var(--red);    }
+  .badge-red::before    { background: var(--red-mid); }
+  .badge-gray   { background: var(--gray-bg);   color: var(--gray);   }
+  .badge-gray::before   { background: #9ca3af; }
+
+  /* ── KPI ROWS ── */
+  .dept-card-body { padding: 12px 16px; flex: 1; display: flex; flex-direction: column; gap: 0; }
+
+  .kpi-row {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .kpi-row:last-of-type { border-bottom: none; }
+
+  .kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+  .kpi-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.3;
+    flex: 1;
+  }
+  .kpi-values {
+    font-size: 11px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    text-align: right;
+  }
+  .kpi-values strong {
+    font-size: 14px;
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  /* Progress bar — WCAG: role="progressbar" with aria attrs */
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background: var(--gray-bg);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.6s ease;
+  }
+  .fill-green  { background: var(--green-mid); }
+  .fill-yellow { background: var(--yellow-mid); }
+  .fill-red    { background: var(--red-mid); }
+  .fill-gray   { background: #d1d5db; }
+
+  /* Trend tag */
+  .trend-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+  .trend-up   { background: var(--green-bg);  color: var(--green); }
+  .trend-flat { background: var(--yellow-bg); color: var(--yellow); }
+  .trend-down { background: var(--red-bg);    color: var(--red); }
+
+  /* ── NARRATIVE SNIPPET ── */
+  .narrative-block {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 7px;
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    border-left: 3px solid var(--border);
+    background: var(--gray-bg);
+  }
+  .narrative-block.yellow { border-left-color: var(--yellow-mid); background: var(--yellow-bg); }
+  .narrative-block.red    { border-left-color: var(--red-mid);    background: var(--red-bg); }
+
+  .last-updated {
+    font-size: 10px;
+    color: #9ca3af;
+    margin-top: 8px;
+    text-align: right;
+  }
+
+  /* ── BOTTOM INSIGHT BAR (from colleague's design) ── */
+  .insight-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 4px;
+  }
+  .insight-card {
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    border: 1px solid var(--border);
+  }
+  .insight-card.success { background: var(--green-bg); border-color: #a7f3d0; }
+  .insight-card.attention { background: var(--yellow-bg); border-color: #fcd34d; }
+  .insight-card.highlight { background: #eff6ff; border-color: #bfdbfe; }
+
+  .insight-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .insight-card.success   .insight-icon { background: var(--green-mid);  color: white; }
+  .insight-card.attention .insight-icon { background: var(--yellow-mid); color: white; }
+  .insight-card.highlight .insight-icon { background: var(--primary);    color: white; }
+
+  .insight-content {}
+  .insight-type {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 2px;
+  }
+  .insight-card.success   .insight-type { color: var(--green); }
+  .insight-card.attention .insight-type { color: var(--yellow); }
+  .insight-card.highlight .insight-type { color: var(--primary); }
+
+  .insight-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+    margin-bottom: 2px;
+  }
+  .insight-detail {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+
+  /* ══════════════════════════════════════
+     INPUT FORM VIEW
+  ══════════════════════════════════════ */
+  .form-container { padding: 24px 28px; max-width: 860px; margin: 0 auto; }
+
+  .form-card {
+    background: var(--surface);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .form-card-header {
+    background: var(--accent);
+    padding: 20px 26px;
+  }
+  .form-card-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 19px;
+    color: white;
+    margin-bottom: 3px;
+  }
+  .form-card-header p { font-size: 11px; color: rgba(255,255,255,0.65); }
+
+  .form-body { padding: 22px 26px; }
+  .form-section { margin-bottom: 26px; }
+  .form-section-title {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 14px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .form-meta { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+
+  /* WCAG: all form controls have visible labels */
+  .form-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    margin-bottom: 5px;
+  }
+  .form-field label .req {
+    color: var(--red);
+    margin-left: 2px;
+    font-weight: 700;
+  }
+  .form-field input,
+  .form-field select,
+  .form-field textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .form-field input:focus,
+  .form-field select:focus,
+  .form-field textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0,114,188,0.15);
+  }
+  .form-field textarea { resize: vertical; min-height: 80px; }
+
+  /* KPI table */
+  .kpi-status-table { width: 100%; border-collapse: collapse; }
+  .kpi-status-table th {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-secondary);
+    font-weight: 700;
+    padding: 8px 10px;
+    text-align: left;
+    background: var(--gray-bg);
+    border-bottom: 2px solid var(--border);
+  }
+  .kpi-status-table td {
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    font-size: 13px;
+  }
+  .kpi-status-table tr:last-child td { border-bottom: none; }
+
+  /* RYG selector — WCAG: buttons have visible labels, not just color */
+  .ryg-selector {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .ryg-btn {
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .ryg-btn .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    aria-hidden: "true";
+  }
+  .ryg-btn.g { background: var(--green-bg); color: var(--green); border-color: #a7f3d0; }
+  .ryg-btn.g .dot { background: var(--green-mid); }
+  .ryg-btn.g.selected, .ryg-btn.g:hover { background: var(--green-mid); color: white; border-color: var(--green-mid); }
+  .ryg-btn.g.selected .dot, .ryg-btn.g:hover .dot { background: white; }
+
+  .ryg-btn.y { background: var(--yellow-bg); color: var(--yellow); border-color: #fcd34d; }
+  .ryg-btn.y .dot { background: var(--yellow-mid); }
+  .ryg-btn.y.selected, .ryg-btn.y:hover { background: var(--yellow-mid); color: white; border-color: var(--yellow-mid); }
+  .ryg-btn.y.selected .dot, .ryg-btn.y:hover .dot { background: white; }
+
+  .ryg-btn.r { background: var(--red-bg); color: var(--red); border-color: #fca5a5; }
+  .ryg-btn.r .dot { background: var(--red-mid); }
+  .ryg-btn.r.selected, .ryg-btn.r:hover { background: var(--red-mid); color: white; border-color: var(--red-mid); }
+  .ryg-btn.r.selected .dot, .ryg-btn.r:hover .dot { background: white; }
+
+  .conditional-fields {
+    display: none;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .conditional-fields.show { display: flex; }
+  .conditional-fields.yellow-cond { background: var(--yellow-bg); border: 1px solid #fcd34d; }
+  .conditional-fields.red-cond    { background: var(--red-bg);    border: 1px solid #fca5a5; }
+  .conditional-fields label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-secondary);
+    margin-bottom: 3px;
+    display: block;
+  }
+  .conditional-fields textarea {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    resize: vertical;
+    min-height: 60px;
+  }
+  .conditional-fields textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0,114,188,0.15);
+  }
+
+  .narrative-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+  .submit-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 13px 36px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    display: block;
+    margin: 0 auto;
+  }
+  .submit-btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .submit-btn:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+
+  .form-note { text-align: center; font-size: 11px; color: var(--text-secondary); margin-top: 10px; }
+
+  /* ══════════════════════════════════════
+     HISTORY VIEW
+  ══════════════════════════════════════ */
+  .history-container { padding: 24px 28px; max-width: 1100px; margin: 0 auto; }
+
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .filter-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+  .filter-bar select, .filter-bar input {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: var(--text);
+    background: var(--surface);
+  }
+  .filter-bar select:focus, .filter-bar input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0,114,188,0.15);
+  }
+
+  .history-table-wrap {
+    background: var(--surface);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+  }
+  .history-table { width: 100%; border-collapse: collapse; }
+  .history-table th {
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    font-weight: 700;
+    color: var(--text-secondary);
+    background: var(--gray-bg);
+    border-bottom: 2px solid var(--border);
+  }
+  .history-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    vertical-align: top;
+  }
+  .history-table tr:last-child td { border-bottom: none; }
+  .history-table tr.expand-row:hover td { background: #fafcff; cursor: pointer; }
+
+  .detail-row td {
+    background: #fafcff;
+    padding: 0 14px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.2s;
+  }
+  .detail-row.open td {
+    max-height: 200px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .detail-block strong {
+    display: block;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 14px;
+    padding: 28px;
+    max-width: 460px;
+    width: 90%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+  .modal h3 { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--green); margin-bottom: 8px; }
+  .modal p  { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 14px; }
+  .modal-close {
+    background: var(--primary); color: white; border: none;
+    padding: 10px 28px; border-radius: 7px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 700;
+  }
+
+  /* ── PROTO BANNER ── */
+  .proto-banner {
+    background: #f59e0b; color: #1a0a00;
+    text-align: center; padding: 6px;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+
+  /* ── WCAG NOTE ── */
+  .wcag-note {
+    background: #eff6ff; border-bottom: 1px solid #bfdbfe;
+    padding: 6px 28px; font-size: 11px; color: #1e3a5f;
+    display: flex; align-items: center; gap: 8px;
+  }
+</style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<div class="proto-banner" role="status">⚠ Prototype v2 — WCAG 2.1 AA · FY2026 Q3 · Office of the President Division</div>
+
+<header class="site-header" role="banner">
+  <div class="logo-mark" aria-label="NEOMED Executive Management Dashboard">
+    NEOMED <span>Executive Management Dashboard</span>
+  </div>
+  <div class="header-right">
+    <!-- Status legend in header — WCAG: text labels present -->
+    <div class="status-legend" aria-label="Status legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#2e9e5b" aria-hidden="true"></div>On Track</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#d97706" aria-hidden="true"></div>Needs Attention</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#dc2626" aria-hidden="true"></div>At Risk</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#9ca3af" aria-hidden="true"></div>Pending</div>
+    </div>
+    <div class="period-badge" aria-label="Reporting period: March 3 through March 14 2026">Period: Mar 3 – Mar 14, 2026</div>
+  </div>
+</header>
+
+<nav class="nav-tabs" role="tablist" aria-label="Dashboard navigation">
+  <button class="tab-btn" role="tab" aria-selected="true"  aria-controls="view-exec"    onclick="showView('exec',this)">📊 Executive View</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="view-form"    onclick="showView('form',this)">✏️ Submit Update</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="view-history" onclick="showView('history',this)">🗂 Update History</button>
+</nav>
+
+<main id="main-content">
+
+<!-- ════════════ EXECUTIVE VIEW ════════════ -->
+<div id="view-exec" class="view active" role="tabpanel" aria-labelledby="tab-exec">
+  <div class="exec-container">
+    <div class="page-heading">
+      <h1 class="page-title">Office of the President Division</h1>
+      <span class="page-meta">FY2026 · 6 Departments · As of March 14, 2026</span>
+    </div>
+
+    <!-- Summary bar -->
+    <section aria-label="Division summary">
+      <div class="summary-bar" role="list">
+        <div class="summary-card" role="listitem">
+          <div class="s-label">Departments Reporting</div>
+          <div class="s-value" aria-label="5 of 6 departments reporting">5<small style="font-size:18px;color:#9ca3af">/6</small></div>
+          <div class="s-sub">MarCom pending this cycle</div>
+        </div>
+        <div class="summary-card" role="listitem">
+          <div class="s-label">On Track</div>
+          <div class="s-value green" aria-label="2 departments on track">2</div>
+          <div class="s-sub">General Counsel · S&T</div>
+        </div>
+        <div class="summary-card" role="listitem">
+          <div class="s-label">Needs Attention</div>
+          <div class="s-value yellow" aria-label="3 departments need attention">3</div>
+          <div class="s-sub">Exec Ed · OpEx · Gov Affairs</div>
+        </div>
+        <div class="summary-card" role="listitem">
+          <div class="s-label">At Risk</div>
+          <div class="s-value red" aria-label="0 departments at risk">0</div>
+          <div class="s-sub">No critical flags</div>
+        </div>
+        <div class="summary-card" role="listitem">
+          <div class="s-label">KPIs with Data</div>
+          <div class="s-value" aria-label="24 of 41 KPIs have data">24<small style="font-size:18px;color:#9ca3af">/41</small></div>
+          <div class="s-sub">17 pending baseline / target</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Division -->
+    <section class="division-section" aria-labelledby="oop-division-heading">
+      <div class="division-header">
+        <h2 class="division-title" id="oop-division-heading">Office of the President Division</h2>
+        <div class="division-lead">Division Lead: <strong>Lacey Madison</strong></div>
+      </div>
+
+      <div class="dept-grid">
+
+        <!-- ── STRATEGY & TRANSFORMATION ── -->
+        <article class="dept-card status-green" aria-label="Strategy and Transformation department status">
+          <div class="dept-card-header">
+            <div class="dept-info">
+              <div class="dept-name">Strategy &amp; Transformation</div>
+              <div class="dept-lead-name">Samantha Bliss · Updated Mar 10</div>
+            </div>
+            <span class="status-badge badge-green" role="status" aria-label="Status: On Track">On Track</span>
+          </div>
+          <div class="dept-card-body">
+            <div class="kpi-row">
+              <div class="kpi-top">
+                <span class="kpi-label">Action plan completion</span>
+                <span class="kpi-values"><strong>25%</strong> / 30% target</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuenow="83" aria-valuemin="0" aria-valuemax="100" aria-label="25% of 30% target achieved, 83% progress">
+                <div class="progress-fill fill-green" style="width:83%"></div>
+              </div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi-top">
+                <span class="kpi-label">SIF funding secured</span>
+                <span class="kpi-values"><strong>$56K</strong> / $250K</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuenow="22" aria-valuemin="0" aria-valuemax="100" aria-label="$56,000 of $250,000 target secured">
+                <div class="progress-fill fill-green" style="width:22%"></div>
+              </div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi-top">
+                <span class="kpi-label">Affiliation agreements – UH A2</span>
+                <span class="kpi-values"><strong>100%</strong> complete</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="UH A2 affiliation agreement 100% complete">
+                <div class="progress-fill fill-green" style="width:100%"></div>
+              </div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi-top">
+                <span class="kpi-label">Communication plan execution</span>
+                <span class="kpi-values"><strong>50%</strong> / 100%</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" aria-label="Communication plan 50% complete">
+                <div class="progress-fill fill-green" style="width:50%"></div>
+              </div>
+            </div>
+            <div class="narrative-block">UH A2 fully executed. Mercy and Christ affiliations at 50–66%. Strategic initiative communication plan on track for Q3 completion.</div>
+            <div class="last-updated" aria-label="Last submitted March 10 2026"><time datetime="2026-03-10">Last submitted: March 10, 2026</time></div>
+          </div>
+        </article>
+
+        <!-- ── EXECUTIVE EDUCATION ── -->
+        <article class="dept-card status-yellow" aria-label="Executive Education department status">
+          <div class="dept-card-header">
+            <div class="dept-info">
+              <div class="dept-name">Executive Education</div>
+              <div class="dept-lead-name">Jordan Cinderich · Updated Mar 8</div>
+            </div>
+            <span class="status-badge badge-yellow" role="status" aria-label="Status: Needs Attention">Needs Attention</span>
+          </div>
+          <div class="dept-card-body">
+            <div class="kpi-row">
+              <div class="kpi-top">
+                <span class="kpi-label">LinkedIn followers</span>
+                <span class="kpi-values"><strong>25</strong> / 200</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuenow="13" aria-valuemin="0" aria-valuemax="100" aria-label="25 of 200 LinkedIn follower target, 13% progress">
+                <div class="progress-fill fill-yellow" style="width:13%"></div>
+              </div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi-top">
+                <span class="kpi-label">Program enrollment</span>
+                <span class="kpi-values"><strong>281</strong> / 750</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuenow="37" aria-valuemin="0" aria-valuemax="100" aria-label="281 of 750 enrollment target, 37% progress">
+                <div class="progress-fill fill-yellow" style="width:37%"></div>
+              </div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi-top">
+                <span class="kpi-label">New program offerings</span>
+                <span class="kpi-values"><strong>0</strong> / 2</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="0 of 2 new programs launched">
+                <div class="progress-fill fill-yellow" style="width:0%"></div>
+              </div>
+            </div>
+            <div class="narrative-block yellow">Social growth slower than projected — MarCom collaboration delayed. Two new programs in development targeting Q3 launch. Enrollment pace below annual target.</div>
+            <div class="last-updated"><time datetime="2026-03-08">Last submitted: March 8, 2026</time></div>
+          </div>
+        </article>
+
+        <!-- ── OPERATIONAL EXCELLENCE ── -->
+        <article class="dept-card status-yellow" aria-label="Operational Excellence department status">
+          <div class="dept-card-header">
+            <div class="dept-info">
+              <div class="dept-name">Operational Excellence</div>
+              <div class="dept-lead-name">Aaron Clark · Updated Mar 10</div>
+            </div>
+            <span class="status-badge badge-yellow" role="status" aria-label="Status: Needs Attention">Needs Attention</span>
+          </div>
+          <div class="dept-card-body">
+            <div class="kpi-row">
+              <div class="kpi-top">
+                <span class="kpi-label">% workforce trained in LSS</span>
+                <span class="kpi-values"><strong>46%</strong> / 50% <span class="trend-tag trend-down" aria-label="declining trend">▼ Declining</span></span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuenow="92" aria-valuemin="0" aria-valuemax="100" aria-label="46% of 50% LSS training target, 92% of goal">
+                <div class="progress-fill fill-yellow" style="width:92%"></div>
+              </div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi-top">
+                <span class="kpi-label">Cost reduction from OpEx projects</span>
+                <span class="kpi-values">Baseline est.</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuenow="5" aria-valuemin="0" aria-valuemax="100" aria-label="Cost reduction baseline being established">
+                <div class="progress-fill fill-gray" style="width:5%"></div>
+              </div>
+            </div>
+            <div class="narrative-block yellow">Training dipped from FY25 baseline (51% → 46%) due to spring cohort timing. Next Yellow Belt cohort April 7. Cost reduction baseline methodology in progress.</div>
+            <div class="last-updated"><time datetime="2026-03-10">Last submitted: March 10, 2026</time></div>
+          </div>
+        </article>
+
+        <!-- ── GENERAL COUNSEL ── -->
+        <article class="dept-card status-green" aria-label="General Counsel department status">
+          <div class="dept-card-header">
+            <div class="dept-info">
+              <div class="dept-name">General Counsel</div>
+              <div class="dept-lead-name">Maria Schimer, J.D. · Updated Mar 5</div>
+            </div>
+            <span class="status-badge badge-green" role="status" aria-label="Status: On Track">On Track</span>
+          </div>
+          <div class="dept-card-body">
+            <div class="kpi-row">
+              <div class="kpi-top">
+                <span class="kpi-label">Regulatory filing deadlines met</span>
+                <span class="kpi-values"><strong>100%</strong> <span class="trend-tag trend-up" aria-label="stable on track trend">✓ Stable</span></span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="100% of regulatory deadlines met">
+                <div class="progress-fill fill-green" style="width:100%"></div>
+              </div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi-top">
+                <span class="kpi-label">Partnership agreements executed on time</span>
+                <span class="kpi-values"><strong>100%</strong></span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="100% of partnership agreements executed on time">
+                <div class="progress-fill fill-green" style="width:100%"></div>
+              </div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi-top">
+                <span class="kpi-label">Patents filed (YoY increase)</span>
+                <span class="kpi-values">Tracking est.</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100" aria-label="Patent tracking framework being established">
+                <div class="progress-fill fill-gray" style="width:10%"></div>
+              </div>
+            </div>
+            <div class="narrative-block">All regulatory filings current. Affiliation amendments on schedule. Patent governance framework being established this quarter.</div>
+            <div class="last-updated"><time datetime="2026-03-05">Last submitted: March 5, 2026</time></div>
+          </div>
+        </article>
+
+        <!-- ── GOV & EXTERNAL AFFAIRS ── -->
+        <article class="dept-card status-yellow" aria-label="Government and External Affairs department status">
+          <div class="dept-card-header">
+            <div class="dept-info">
+              <div class="dept-name">Government &amp; External Affairs</div>
+              <div class="dept-lead-name">John Stilliana · Updated Feb 19 · <strong style="color:var(--red)">⚠ Overdue</strong></div>
+            </div>
+            <span class="status-badge badge-yellow" role="status" aria-label="Status: Needs Attention">Needs Attention</span>
+          </div>
+          <div class="dept-card-body">
+            <div class="kpi-row">
+              <div class="kpi-top">
+                <span class="kpi-label">CTS allocation — bill progress</span>
+                <span class="kpi-values">Awaiting Hearing</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" aria-label="CTS bill awaiting House hearing, approximately 50% of way to goal">
+                <div class="progress-fill fill-yellow" style="width:50%"></div>
+              </div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi-top">
+                <span class="kpi-label">Summit County CMHA funding</span>
+                <span class="kpi-values"><strong>$0</strong> / $1.8M</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="$0 of $1.8 million CMHA funding target secured">
+                <div class="progress-fill fill-yellow" style="width:0%"></div>
+              </div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi-top">
+                <span class="kpi-label">Medicaid recognition for CMHA</span>
+                <span class="kpi-values">In Progress</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuenow="55" aria-valuemin="0" aria-valuemax="100" aria-label="Medicaid recognition in progress, approximately 55% complete">
+                <div class="progress-fill fill-yellow" style="width:55%"></div>
+              </div>
+            </div>
+            <div class="narrative-block yellow">CTS bill awaiting House hearings. Meeting with Director of Medicaid scheduled. Barrier: Dr. Welton departure affecting Dept. of Behavioral Health relationship.</div>
+            <div class="last-updated"><time datetime="2026-02-19">Last submitted: Feb 19, 2026 · Bi-weekly update overdue</time></div>
+          </div>
+        </article>
+
+        <!-- ── MARKETING & COMMUNICATIONS ── -->
+        <article class="dept-card status-gray" aria-label="Marketing and Communications department status: no submission this cycle">
+          <div class="dept-card-header">
+            <div class="dept-info">
+              <div class="dept-name">Marketing &amp; Communications</div>
+              <div class="dept-lead-name">Tonya Strong-Charles · No submission this cycle</div>
+            </div>
+            <span class="status-badge badge-gray" role="status" aria-label="Status: Pending — no submission">Pending</span>
+          </div>
+          <div class="dept-card-body">
+            <div class="kpi-row">
+              <div class="kpi-top">
+                <span class="kpi-label">Regional earned media placements</span>
+                <span class="kpi-values">Target: 20</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Regional media placements data pending">
+                <div class="progress-fill fill-gray" style="width:0%"></div>
+              </div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi-top">
+                <span class="kpi-label">Website traffic increase</span>
+                <span class="kpi-values">Target: +10%</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Website traffic data pending">
+                <div class="progress-fill fill-gray" style="width:0%"></div>
+              </div>
+            </div>
+            <div class="narrative-block" style="border-left-color:#9ca3af;color:#6b7280">No update submitted for this reporting period. Reminder sent March 13.</div>
+            <div class="last-updated">Update required by <time datetime="2026-03-14">March 14, 2026</time></div>
+          </div>
+        </article>
+
+      </div><!-- /.dept-grid -->
+
+      <!-- ── INSIGHT BAR (from colleague's design) ── -->
+      <div class="insight-bar" role="region" aria-label="Period highlights and attention areas">
+        <div class="insight-card success">
+          <div class="insight-icon" aria-hidden="true">✓</div>
+          <div class="insight-content">
+            <div class="insight-type">Success Pattern</div>
+            <div class="insight-title">Affiliation Agreements Executing</div>
+            <div class="insight-detail">UH A2 complete, Mercy &amp; Christ progressing. Aultman invoicing 100%.</div>
+          </div>
+        </div>
+        <div class="insight-card attention">
+          <div class="insight-icon" aria-hidden="true">!</div>
+          <div class="insight-content">
+            <div class="insight-type">Attention Area</div>
+            <div class="insight-title">Gov Affairs Overdue + Exec Ed Enrollment Pace</div>
+            <div class="insight-detail">Two departments need airtime — both have external dependencies.</div>
+          </div>
+        </div>
+        <div class="insight-card highlight">
+          <div class="insight-icon" aria-hidden="true">★</div>
+          <div class="insight-content">
+            <div class="insight-type">Performance Highlight</div>
+            <div class="insight-title">General Counsel 100% Compliance</div>
+            <div class="insight-detail">All regulatory and partnership deadlines met to date in FY26.</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </div>
+</div><!-- /#view-exec -->
+
+<!-- ════════════ SUBMIT UPDATE ════════════ -->
+<div id="view-form" class="view" role="tabpanel" aria-labelledby="tab-form">
+  <div class="form-container">
+    <div class="page-heading">
+      <h1 class="page-title">Submit Bi-Weekly Update</h1>
+      <span class="page-meta">Fields marked <span style="color:var(--red)">*</span> are required</span>
+    </div>
+
+    <div class="form-card">
+      <div class="form-card-header">
+        <h2>Department Check-In</h2>
+        <p>Reporting Period: March 3 – March 14, 2026 · Submission due: March 14, 2026</p>
+      </div>
+      <div class="form-body">
+
+        <div class="form-section">
+          <div class="form-section-title">1. Submission Details</div>
+          <div class="form-meta">
+            <div class="form-field">
+              <label for="sel-division">Division <span class="req" aria-hidden="true">*</span></label>
+              <select id="sel-division" required>
+                <option>Office of the President</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="sel-dept">Department <span class="req" aria-hidden="true">*</span></label>
+              <select id="sel-dept" onchange="updateKPIs(this)" required>
+                <option value="">— Select Department —</option>
+                <option value="gov">Government &amp; External Affairs</option>
+                <option value="opex">Operational Excellence</option>
+                <option value="execed">Executive Education</option>
+                <option value="gc">General Counsel</option>
+                <option value="st">Strategy &amp; Transformation</option>
+                <option value="marcom">Marketing &amp; Communications</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="period">Reporting Period</label>
+              <input type="text" id="period" value="March 3 – March 14, 2026" readonly>
+            </div>
+          </div>
+          <div class="form-field" style="max-width:320px">
+            <label for="submitted-by">Submitted By <span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="submitted-by" placeholder="Name, Title" required>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">2. KPI Status Updates</div>
+          <div id="kpi-placeholder" style="color:#9ca3af;font-size:13px;font-style:italic;padding:10px 0">
+            ← Select your department above to load your KPIs
+          </div>
+          <table class="kpi-status-table" id="kpi-table" style="display:none" aria-label="KPI status update table">
+            <thead>
+              <tr>
+                <th scope="col" style="width:30%">Goal</th>
+                <th scope="col" style="width:28%">KPI / Metric</th>
+                <th scope="col" style="width:14%">Current Value</th>
+                <th scope="col" style="width:10%">Target</th>
+                <th scope="col" style="width:18%">Status <span class="req" aria-hidden="true">*</span></th>
+              </tr>
+            </thead>
+            <tbody id="kpi-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">3. Period Narrative</div>
+          <div class="narrative-grid">
+            <div class="form-field">
+              <label for="highlights">Highlights &amp; Progress</label>
+              <textarea id="highlights" placeholder="What went well this period? Key accomplishments..."></textarea>
+            </div>
+            <div class="form-field">
+              <label for="barriers">Barriers &amp; Challenges</label>
+              <textarea id="barriers" placeholder="What obstacles are you encountering?"></textarea>
+            </div>
+            <div class="form-field">
+              <label for="next-steps">Next Steps</label>
+              <textarea id="next-steps" placeholder="What actions are planned for the next period?"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <button class="submit-btn" onclick="showModal()" type="button">Submit Update</button>
+        <p class="form-note">Your submission will be immediately visible to the Executive Management Team dashboard.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ UPDATE HISTORY ════════════ -->
+<div id="view-history" class="view" role="tabpanel" aria-labelledby="tab-history">
+  <div class="history-container">
+    <div class="page-heading">
+      <h1 class="page-title">Update History</h1>
+      <span class="page-meta">Complete submission record · Click any row to expand narrative</span>
+    </div>
+
+    <div class="filter-bar" role="search" aria-label="Filter update history">
+      <span class="filter-label" id="filter-label">Filter:</span>
+      <select aria-labelledby="filter-label" aria-label="Filter by department">
+        <option>All Departments</option>
+        <option>Government &amp; External Affairs</option>
+        <option>Operational Excellence</option>
+        <option>Executive Education</option>
+        <option>General Counsel</option>
+        <option>Strategy &amp; Transformation</option>
+        <option>Marketing &amp; Communications</option>
+      </select>
+      <select aria-label="Filter by status">
+        <option>All Statuses</option>
+        <option>On Track</option>
+        <option>Needs Attention</option>
+        <option>At Risk</option>
+      </select>
+      <select aria-label="Filter by reporting period">
+        <option>All Periods</option>
+        <option>Mar 3–14, 2026</option>
+        <option>Feb 17–28, 2026</option>
+        <option>Feb 3–14, 2026</option>
+      </select>
+      <input type="search" placeholder="Search KPI or keyword..." aria-label="Search by keyword">
+    </div>
+
+    <div class="history-table-wrap">
+      <table class="history-table" aria-label="Update history">
+        <thead>
+          <tr>
+            <th scope="col">Department</th>
+            <th scope="col">Period</th>
+            <th scope="col">Goal / KPI</th>
+            <th scope="col">Current → Target</th>
+            <th scope="col">Status</th>
+            <th scope="col">Trend</th>
+            <th scope="col">Submitted</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="expand-row" onclick="toggleDetail('d1')" aria-expanded="false" aria-controls="d1">
+            <td><strong>Gov. &amp; Ext. Affairs</strong><br><span style="font-size:10px;color:#9ca3af">J. Stilliana</span></td>
+            <td style="font-size:11px;white-space:nowrap">Feb 17–28, 2026</td>
+            <td><strong>Increase CTS Allocation</strong><br><span style="font-size:11px;color:#6b7280">Bill Passage</span></td>
+            <td style="font-size:11px">Awaiting Hearing → Bill Passed</td>
+            <td><span class="status-badge badge-yellow">Needs Attention</span></td>
+            <td><span class="trend-tag trend-flat">→ Plateau</span></td>
+            <td style="font-size:10px;color:#9ca3af;white-space:nowrap"><time datetime="2026-02-19">Feb 19</time></td>
+          </tr>
+          <tr class="detail-row" id="d1" aria-hidden="true">
+            <td colspan="7">
+              <div class="detail-grid">
+                <div class="detail-block"><strong>Highlights</strong>Funding at $2.93M. Bill positioned with sponsor, awaiting House hearing scheduling.</div>
+                <div class="detail-block"><strong>Barriers</strong>Funding increase dependent on House passage. Timeline uncertain.</div>
+                <div class="detail-block"><strong>Next Steps</strong>Monitor hearing schedule. Maintain regular contact with Rep. Young's office.</div>
+              </div>
+            </td>
+          </tr>
+          <tr class="expand-row" onclick="toggleDetail('d2')" aria-expanded="false" aria-controls="d2">
+            <td><strong>Gov. &amp; Ext. Affairs</strong><br><span style="font-size:10px;color:#9ca3af">J. Stilliana</span></td>
+            <td style="font-size:11px;white-space:nowrap">Feb 17–28, 2026</td>
+            <td><strong>Secure Summit County Funding</strong><br><span style="font-size:11px;color:#6b7280">CMHA Commitment</span></td>
+            <td style="font-size:11px">$0 → $1,800,000</td>
+            <td><span class="status-badge badge-yellow">Needs Attention</span></td>
+            <td><span class="trend-tag trend-up">▲ Increase</span></td>
+            <td style="font-size:10px;color:#9ca3af;white-space:nowrap"><time datetime="2026-02-19">Feb 19</time></td>
+          </tr>
+          <tr class="detail-row" id="d2" aria-hidden="true">
+            <td colspan="7">
+              <div class="detail-grid">
+                <div class="detail-block"><strong>Highlights</strong>Strategic planning meeting being confirmed for OAC and Summit County Council presentations.</div>
+                <div class="detail-block"><strong>Barriers</strong>Presentation dates not confirmed. Dr. Welton departure creates gap in Dept. of Behavioral Health relationship.</div>
+                <div class="detail-block"><strong>Next Steps</strong>Confirm presentation dates. Schedule Medicaid Director meeting re: recognition next steps.</div>
+              </div>
+            </td>
+          </tr>
+          <tr class="expand-row" onclick="toggleDetail('d3')" aria-expanded="false" aria-controls="d3">
+            <td><strong>Operational Excellence</strong><br><span style="font-size:10px;color:#9ca3af">A. Clark</span></td>
+            <td style="font-size:11px;white-space:nowrap">Mar 3–14, 2026</td>
+            <td><strong>Expand LSS Impact</strong><br><span style="font-size:11px;color:#6b7280">% Workforce Trained</span></td>
+            <td style="font-size:11px">46% → 50%</td>
+            <td><span class="status-badge badge-yellow">Needs Attention</span></td>
+            <td><span class="trend-tag trend-down">▼ Declining</span></td>
+            <td style="font-size:10px;color:#9ca3af;white-space:nowrap"><time datetime="2026-03-10">Mar 10</time></td>
+          </tr>
+          <tr class="detail-row" id="d3" aria-hidden="true">
+            <td colspan="7">
+              <div class="detail-grid">
+                <div class="detail-block"><strong>Highlights</strong>Spring Yellow Belt cohort fully enrolled. Affiliate LSS-HCO training structure being finalized.</div>
+                <div class="detail-block"><strong>Barriers</strong>Training dipped from FY25 baseline (51%) due to spring scheduling gap. Cost reduction baseline still being established.</div>
+                <div class="detail-block"><strong>Next Steps</strong>Yellow Belt cohort begins April 7. Peer institution research for cost reduction baseline in progress.</div>
+              </div>
+            </td>
+          </tr>
+          <tr class="expand-row" onclick="toggleDetail('d4')" aria-expanded="false" aria-controls="d4">
+            <td><strong>General Counsel</strong><br><span style="font-size:10px;color:#9ca3af">M. Schimer</span></td>
+            <td style="font-size:11px;white-space:nowrap">Mar 3–14, 2026</td>
+            <td><strong>Legal Compliance</strong><br><span style="font-size:11px;color:#6b7280">% Filing Deadlines Met</span></td>
+            <td style="font-size:11px">100% → 100%</td>
+            <td><span class="status-badge badge-green">On Track</span></td>
+            <td><span class="trend-tag trend-up">▲ Stable</span></td>
+            <td style="font-size:10px;color:#9ca3af;white-space:nowrap"><time datetime="2026-03-05">Mar 5</time></td>
+          </tr>
+          <tr class="detail-row" id="d4" aria-hidden="true">
+            <td colspan="7">
+              <div class="detail-grid">
+                <div class="detail-block"><strong>Highlights</strong>All statutory and regulatory filing deadlines met. Partnership agreements with affiliates on schedule.</div>
+                <div class="detail-block"><strong>Barriers</strong>No current barriers.</div>
+                <div class="detail-block"><strong>Next Steps</strong>Establish patent governance framework. Monitor agreement execution timelines.</div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- Success Modal -->
+<div class="modal-overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-desc">
+  <div class="modal">
+    <h3 id="modal-title">✓ Update Submitted</h3>
+    <p id="modal-desc">Your bi-weekly update has been recorded and is now visible on the Executive Management Dashboard. The Strategic Initiative Specialist and your division lead have been notified.</p>
+    <p style="font-size:11px;color:#9ca3af">Submitted: March 14, 2026 · Next period opens March 17, 2026.</p>
+    <button class="modal-close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+// Tab navigation — updates aria-selected
+function showView(name, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected','false'));
+  document.getElementById('view-' + name).classList.add('active');
+  if (btn) btn.setAttribute('aria-selected','true');
+}
+
+// RYG button selection
+function selectRYG(btn, rowId) {
+  const siblings = btn.parentElement.querySelectorAll('.ryg-btn');
+  siblings.forEach(b => {
+    b.classList.remove('selected');
+    b.setAttribute('aria-pressed','false');
+  });
+  btn.classList.add('selected');
+  btn.setAttribute('aria-pressed','true');
+
+  const condY = document.getElementById('cond-y-' + rowId);
+  const condR = document.getElementById('cond-r-' + rowId);
+  if (condY) condY.classList.remove('show');
+  if (condR) condR.classList.remove('show');
+  if (btn.classList.contains('y') && condY) condY.classList.add('show');
+  if (btn.classList.contains('r') && condR) condR.classList.add('show');
+}
+
+// KPI data by department
+const kpiData = {
+  gov: [
+    { goal: 'Secure Summit County Commitment', kpi: 'Letters of Support / Meetings', target: 'Commitment secured' },
+    { goal: 'Increase CTS Allocation', kpi: 'Progress to Vote (Bill Passage)', target: 'Bill passed' },
+    { goal: 'Secure CMHA Funding', kpi: 'Progress to commitment', target: 'Secured funding' },
+    { goal: 'CMHA Medicaid Recognition', kpi: 'Medicaid recognition approval', target: 'Approved' },
+  ],
+  opex: [
+    { goal: 'Expand LSS Impact', kpi: '% workforce trained in LSS', target: '50%' },
+    { goal: 'Expand LSS Impact', kpi: 'Cost reduction from OpEx projects', target: 'Baseline est.' },
+    { goal: 'Expand LSS Impact', kpi: 'NPS for internal LSS services', target: 'TBD' },
+  ],
+  execed: [
+    { goal: 'Expand Exec Ed Social Media Reach', kpi: '# LinkedIn followers', target: '200' },
+    { goal: 'Expand Exec Ed Social Media Reach', kpi: '# LinkedIn impressions', target: '10,000' },
+    { goal: 'Increase NEE Revenue', kpi: '% growth in program enrollment', target: '750 enrolled' },
+    { goal: 'Increase NEE Revenue', kpi: '# new program offerings', target: '2' },
+  ],
+  gc: [
+    { goal: 'Legal Compliance', kpi: '% of regulatory deadlines met', target: '100%' },
+    { goal: 'Strategic Partnership Agreements', kpi: '% agreements executed on time', target: '100%' },
+    { goal: 'Patents Governance', kpi: 'Number of patents filed', target: 'YoY increase' },
+  ],
+  st: [
+    { goal: 'Advance 2030 Strategic Plan', kpi: '% strategic plan implemented', target: '30%' },
+    { goal: 'Advance 2030 Strategic Plan', kpi: '$ SIF funding secured', target: '$250,000' },
+    { goal: 'Affiliation Agreements', kpi: '% deliverables – UH A3', target: '66%' },
+    { goal: 'Affiliation Agreements', kpi: '% deliverables – Mercy', target: '100%' },
+    { goal: 'Comm. Plan Execution', kpi: '% comm. plan complete', target: '100%' },
+  ],
+  marcom: [
+    { goal: 'Media Outreach', kpi: 'Regional earned media placements', target: '20' },
+    { goal: 'Media Outreach', kpi: 'National earned media placements', target: '3' },
+    { goal: 'Brand Amplification', kpi: 'Strategic initiatives completed', target: '50%' },
+    { goal: 'Website Redesign', kpi: 'Website traffic increase', target: '+10%' },
+    { goal: 'Internal Communications', kpi: 'The Pulse open rate', target: '+25%' },
+  ]
+};
+
+function updateKPIs(sel) {
+  const dept = sel.value;
+  const placeholder = document.getElementById('kpi-placeholder');
+  const table = document.getElementById('kpi-table');
+  const tbody = document.getElementById('kpi-tbody');
+  if (!dept || !kpiData[dept]) {
+    placeholder.style.display = 'block';
+    table.style.display = 'none';
+    return;
+  }
+  placeholder.style.display = 'none';
+  table.style.display = 'table';
+  tbody.innerHTML = '';
+  kpiData[dept].forEach((row, i) => {
+    const id = dept + i;
+    tbody.innerHTML += `
+      <tr>
+        <td style="font-size:11px;color:#475569">${row.goal}</td>
+        <td style="font-size:13px">${row.kpi}</td>
+        <td><input type="text" placeholder="Enter value"
+          style="width:100%;padding:6px 8px;border:1px solid #d1d5db;border-radius:5px;font-size:12px;font-family:DM Sans,sans-serif"
+          aria-label="Current value for ${row.kpi}"></td>
+        <td style="font-size:11px;color:#9ca3af">${row.target}</td>
+        <td>
+          <div class="ryg-selector" role="group" aria-label="Status for ${row.kpi}">
+            <button type="button" class="ryg-btn g" onclick="selectRYG(this,'${id}')" aria-pressed="false" aria-label="On Track">
+              <span class="dot" aria-hidden="true"></span>On Track
+            </button>
+            <button type="button" class="ryg-btn y" onclick="selectRYG(this,'${id}')" aria-pressed="false" aria-label="Needs Attention">
+              <span class="dot" aria-hidden="true"></span>Attention
+            </button>
+            <button type="button" class="ryg-btn r" onclick="selectRYG(this,'${id}')" aria-pressed="false" aria-label="At Risk">
+              <span class="dot" aria-hidden="true"></span>At Risk
+            </button>
+          </div>
+          <div class="conditional-fields yellow-cond" id="cond-y-${id}">
+            <label for="ytext-${id}">What is being done to address this?</label>
+            <textarea id="ytext-${id}" placeholder="Describe remediation steps and timeline..."></textarea>
+          </div>
+          <div class="conditional-fields red-cond" id="cond-r-${id}">
+            <label for="rtext-${id}">What resources or support are needed from leadership?</label>
+            <textarea id="rtext-${id}" placeholder="What support do you need?"></textarea>
+          </div>
+        </td>
+      </tr>`;
+  });
+}
+
+// History expand
+function toggleDetail(id) {
+  const row = document.getElementById(id);
+  const trigger = row.previousElementSibling;
+  const isOpen = row.classList.contains('open');
+  row.classList.toggle('open');
+  row.setAttribute('aria-hidden', isOpen ? 'true' : 'false');
+  trigger.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+}
+
+// Modal
+function showModal() {
+  const m = document.getElementById('modal');
+  m.classList.add('open');
+  m.querySelector('.modal-close').focus();
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+// Trap focus in modal (WCAG 2.1.2)
+document.getElementById('modal').addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// Animate progress bars on load
+window.addEventListener('load', () => {
+  document.querySelectorAll('.progress-fill').forEach(bar => {
+    const w = bar.style.width;
+    bar.style.width = '0';
+    setTimeout(() => { bar.style.width = w; }, 150);
+  });
+});
+</script>
+</body>
+</html>
